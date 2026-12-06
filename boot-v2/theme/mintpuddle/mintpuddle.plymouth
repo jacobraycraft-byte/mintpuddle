@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=MintPuddle
+Description=MintPuddle custom Linux Mint boot splash with animated puddle ripple
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/mintpuddle
+ScriptFile=/usr/share/plymouth/themes/mintpuddle/mintpuddle.script

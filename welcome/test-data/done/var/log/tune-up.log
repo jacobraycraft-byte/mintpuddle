@@ -1,0 +1,30 @@
+==============================================================
+tune-up run 20261205-010207
+options: --apply
+kernel:  7.0.0-44-generic
+snapshot: none yet
+mode: APPLY (changes will be made after you confirm)
+==============================================================
+
+--- Safety snapshot (Timeshift) ---
+This can take several minutes on this disk. Please wait.
+Note: it is stored on the same disk and does not include your home folder.
+RUN: timeshift --create --comments before tune-up 20261205-010207 --tags O --scripted --yes
+Snapshot made: 2026-12-05_01-05-28
+
+--- Doing: Search index: skip /timeshift ---
+OK: checked.
+
+--- Final report ---
+  done: Search index: skip /timeshift (checked)
+
+Timeshift snapshot: 2026-12-05_01-05-28
+To undo: sudo bash tune-up.sh --undo --apply
+==============================================================
+tune-up run 20261205-014500
+options: --undo
+kernel:  7.0.0-44-generic
+snapshot: none yet
+mode: PREVIEW ONLY (nothing will be changed)
+==============================================================
+This was a preview. Nothing was changed. To undo: sudo bash tune-up.sh --undo --apply

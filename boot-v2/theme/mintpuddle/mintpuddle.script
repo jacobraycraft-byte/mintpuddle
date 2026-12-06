@@ -1,0 +1,127 @@
+# MintPuddle Plymouth Boot Splash Script
+
+Window.SetBackgroundTopColor(0.0, 0.0, 0.0);
+Window.SetBackgroundBottomColor(0.0, 0.0, 0.0);
+
+screen_width = Window.GetWidth();
+screen_height = Window.GetHeight();
+
+num_frames = 36;
+for (i = 0; i < num_frames; i++) {
+    if (i < 10)
+        filename = "frames/progress-0" + i + ".png";
+    else
+        filename = "frames/progress-" + i + ".png";
+    frames[i] = Image(filename);
+}
+
+frame_width = 1366;
+frame_height = 768;
+
+# Enlarge on big screens (up to 2x), shrink on small ones so everything fits
+fit = Math.Min(screen_width / frame_width, screen_height / frame_height);
+scale = 1;
+if (screen_width > 1600 && screen_height > 900)
+    scale = Math.Min(fit, 2);
+else if (screen_width < frame_width || screen_height < frame_height)
+    scale = fit;
+
+scaled_width = Math.Int(frame_width * scale);
+scaled_height = Math.Int(frame_height * scale);
+sprite_x = Math.Int(screen_width / 2 - scaled_width / 2);
+sprite_y = Math.Int(screen_height / 2 - scaled_height / 2);
+
+# Each frame is resized the first time it is shown, so the splash appears without a long wait
+fun get_frame(n) {
+    if (!global.ready[n]) {
+        if (global.scale == 1)
+            global.ready[n] = global.frames[n];
+        else
+            global.ready[n] = global.frames[n].Scale(global.scaled_width, global.scaled_height);
+    }
+    return global.ready[n];
+}
+
+if (scale == 1)
+    ready[0] = frames[0];
+else
+    ready[0] = frames[0].Scale(scaled_width, scaled_height);
+
+sprite = Sprite(ready[0]);
+sprite.SetX(sprite_x);
+sprite.SetY(sprite_y);
+sprite.SetZ(10);
+
+# Plymouth refreshes 50 times a second; one frame lasts 110 ms (5.5 refreshes)
+progress = 0;
+fun refresh_callback() {
+    frame_index = Math.Int(global.progress * 2 / 11) % global.num_frames;
+    global.sprite.SetImage(get_frame(frame_index));
+    global.progress++;
+}
+
+Plymouth.SetRefreshFunction(refresh_callback);
+
+# LUKS / disk encryption password prompt support
+prompt_y = Math.Int(sprite_y + 648 * scale);
+
+box_image = Image("password-box.png");
+box_sprite = Sprite(box_image);
+box_sprite.SetZ(19);
+box_sprite.SetOpacity(0);
+
+dialog_sprite = Sprite();
+dialog_sprite.SetZ(20);
+entry_sprite = Sprite();
+entry_sprite.SetZ(20);
+
+fun display_normal_callback() {
+    global.box_sprite.SetOpacity(0);
+    global.dialog_sprite.SetOpacity(0);
+    global.entry_sprite.SetOpacity(0);
+}
+
+fun display_password_callback(prompt, bullets) {
+    prompt_image = Image.Text(prompt, 0.72, 1.0, 0.88, 1.0, "Ubuntu 12");
+    box_width = Math.Max(340, prompt_image.GetWidth() + 32);
+    box = global.box_image.Scale(box_width, 52);
+    global.box_sprite.SetImage(box);
+    global.box_sprite.SetX(Math.Int(global.screen_width / 2 - box_width / 2));
+    global.box_sprite.SetY(global.prompt_y - 6);
+    global.box_sprite.SetOpacity(1);
+    global.dialog_sprite.SetImage(prompt_image);
+    global.dialog_sprite.SetX(Math.Int(global.screen_width / 2 - prompt_image.GetWidth() / 2));
+    global.dialog_sprite.SetY(global.prompt_y);
+    global.dialog_sprite.SetOpacity(1);
+
+    bullet_str = "";
+    for (b = 0; b < bullets && b < 28; b++) {
+        bullet_str += "• ";
+    }
+    bullets_image = Image.Text(bullet_str, 0.48, 0.96, 0.78, 1.0, "Ubuntu 14");
+    global.entry_sprite.SetImage(bullets_image);
+    global.entry_sprite.SetX(Math.Int(global.screen_width / 2 - bullets_image.GetWidth() / 2));
+    global.entry_sprite.SetY(global.prompt_y + 22);
+    global.entry_sprite.SetOpacity(1);
+}
+
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+# Boot status messages: near the bottom, always below the loading dots
+dots_bottom = Math.Int(sprite_y + 722 * scale);
+
+message_sprite = Sprite();
+message_sprite.SetZ(20);
+
+fun message_callback(text) {
+    msg_img = Image.Text(text, 0.36, 0.84, 0.65, 0.85, "Ubuntu 11");
+    msg_y = Math.Max(global.dots_bottom + 4, global.screen_height - 30);
+    msg_y = Math.Min(msg_y, global.screen_height - msg_img.GetHeight());
+    msg_x = Math.Max(0, Math.Int(global.screen_width / 2 - msg_img.GetWidth() / 2));
+    global.message_sprite.SetImage(msg_img);
+    global.message_sprite.SetX(msg_x);
+    global.message_sprite.SetY(msg_y);
+}
+
+Plymouth.SetMessageFunction(message_callback);
